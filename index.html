@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Attendance</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1a73e8" />
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f4f6f9;
+      text-align: center;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { background: #9aa0a6; }
+    video, img {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 12px;
+      background: #000;
+    }
+    #locStatus {
+      font-size: 13px;
+      color: #555;
+      margin-top: 8px;
+    }
+    #status { margin-top: 14px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Teacher Attendance</h2>
+    <select id="teacherSelect">
+      <option value="">Loading teachers...</option>
+    </select>
+
+    <div id="locStatus">Checking GPS location...</div>
+
+    <!-- Live front camera only (cannot pick old gallery photos) -->
+    <video id="video" autoplay playsinline></video>
+    <img id="preview" style="display:none;" alt="Captured Selfie" />
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <button id="captureBtn" type="button">Take Selfie</button>
+    <button id="submitBtn" type="button" disabled>Submit Attendance</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL (/exec) HERE
+    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const preview = document.getElementById("preview");
+    const teacherSelect = document.getElementById("teacherSelect");
+    const captureBtn = document.getElementById("captureBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const locStatus = document.getElementById("locStatus");
+    const statusDiv = document.getElementById("status");
+
+    let compressedBase64 = null;
+    let userLat = null;
+    let userLng = null;
+
+    // Register Service Worker so browsers allow "Install App"
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    // Load teacher names from Google Sheet
+    fetch(API_URL)
+      .then(r => r.json())
+      .then(data => {
+        teacherSelect.innerHTML = '<option value="">-- Select Your Name --</option>';
+        data.teachers.forEach(name => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          teacherSelect.appendChild(opt);
+        });
+      })
+      .catch(() => {
+        teacherSelect.innerHTML = '<option value="">Error loading names</option>';
+      });
+
+    // Get live GPS location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          locStatus.style.color = "green";
+          locStatus.textContent = "✓ GPS location locked";
+        },
+        () => {
+          locStatus.style.color = "red";
+          locStatus.textContent = "⚠ Please allow Location access in browser settings.";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    } else {
+      locStatus.textContent = "GPS not supported on this device.";
+    }
+
+    // Open front camera live
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+      .then(stream => { video.srcObject = stream; })
+      .catch(() => {
+        statusDiv.style.color = "red";
+        statusDiv.textContent = "Please allow camera access in browser settings.";
+      });
+
+    // Capture & compress photo to ~50-80 KB
+    captureBtn.addEventListener("click", () => {
+      if (preview.style.display === "block") {
+        preview.style.display = "none";
+        video.style.display = "block";
+        captureBtn.textContent = "Take Selfie";
+        submitBtn.disabled = true;
+        compressedBase64 = null;
+        return;
+      }
+
+      const maxWidth = 480;
+      const scale = maxWidth / video.videoWidth;
+      canvas.width = maxWidth;
+      canvas.height = video.videoHeight * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
+      preview.src = compressedBase64;
+      preview.style.display = "block";
+      video.style.display = "none";
+      captureBtn.textContent = "Retake Selfie";
+      submitBtn.disabled = false;
+    });
+
+    // Send attendance + GPS coordinates to Google Apps Script
+    submitBtn.addEventListener("click", () => {
+      const name = teacherSelect.value;
+      if (!name) {
+        statusDiv.style.color = "red";
+        statusDiv.textContent = "Please select your name first.";
+        return;
+      }
+      if (userLat === null || userLng === null) {
+        statusDiv.style.color = "red";
+        statusDiv.textContent = "Waiting for GPS location. Please allow Location permission and reload.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusDiv.style.color = "#1a73e8";
+      statusDiv.textContent = "Submitting attendance...";
+
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          name: name,
+          lat: userLat,
+          lng: userLng,
+          image: compressedBase64
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.status === "success") {
+          statusDiv.style.color = "green";
+          statusDiv.textContent = "✓ " + res.message;
+        } else {
+          statusDiv.style.color = "#d97706";
+          statusDiv.textContent = res.message;
+          submitBtn.disabled = false;
+        }
+      })
+      .catch(() => {
+        statusDiv.style.color = "red";
+        statusDiv.textContent = "Upload failed. Check internet and try again.";
+        submitBtn.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>
