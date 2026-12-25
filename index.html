@@ -235,7 +235,7 @@
 
   <script>
     // APNA DEPLOYED WEB APP URL (/exec) DOUBLE QUOTES KE ANDAR PASTE KAREIN
-    const API_URL = "https://script.google.com/macros/s/AKfycbwsEuqgL437IgHRbRadrXrBMsc5tGx77zwX3fBAlEIR_ddxbv3CTwY5IJRPunaYCjDI1g/exec";
+    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 
     const setupScreen = document.getElementById("setupScreen");
     const welcomeScreen = document.getElementById("welcomeScreen");
@@ -293,4 +293,173 @@
         greet = "Good Afternoon";
         emoji = "🌤️";
       } else if (hour >= 17) {
-        greet = "Good Evening
+        greet = "Good Evening";
+        emoji = "🌆";
+      }
+      greetEmoji.textContent = emoji;
+      greetingTitle.textContent = `${greet}, ${name}!`;
+    }
+
+    function startCamera() {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+        .then(stream => {
+          cameraStream = stream;
+          video.srcObject = stream;
+        })
+        .catch(() => {
+          statusDiv.style.color = "#dc2626";
+          statusDiv.textContent = "Please allow camera access in browser settings.";
+        });
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+    }
+
+    function checkGPS() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            userLat = pos.coords.latitude;
+            userLng = pos.coords.longitude;
+            locStatus.className = "badge ok";
+            locStatus.textContent = "✓ GPS location locked";
+          },
+          () => {
+            locStatus.className = "badge err";
+            locStatus.textContent = "⚠ Please allow Location access";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      }
+    }
+
+    function openWelcome(name) {
+      stopCamera();
+      setGreeting(name);
+      showScreen(welcomeScreen);
+    }
+
+    // Initial Routing
+    if (savedName) {
+      openWelcome(savedName);
+    } else {
+      showScreen(setupScreen);
+      fetch(API_URL)
+        .then(r => r.json())
+        .then(data => {
+          teacherSelect.innerHTML = '<option value="">-- Choose Your Name --</option>';
+          data.teachers.forEach(name => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            teacherSelect.appendChild(opt);
+          });
+        })
+        .catch(() => {
+          teacherSelect.innerHTML = '<option value="">Error loading names</option>';
+        });
+    }
+
+    // First-time Lock Button
+    lockBtn.addEventListener("click", () => {
+      const selected = teacherSelect.value;
+      if (!selected) {
+        setupStatus.textContent = "Please select your name first.";
+        return;
+      }
+      localStorage.setItem(LOCKED_NAME_KEY, selected);
+      savedName = selected;
+      openWelcome(selected);
+    });
+
+    // Welcome -> Attendance Page
+    startAttendanceBtn.addEventListener("click", () => {
+      lockedTeacherDisplay.innerHTML = `<option value="${savedName}">${savedName}</option>`;
+      statusDiv.textContent = "";
+      preview.style.display = "none";
+      video.style.display = "block";
+      captureBtn.textContent = "📸 Take Selfie";
+      submitBtn.disabled = true;
+      compressedBase64 = null;
+
+      showScreen(attendanceScreen);
+      checkGPS();
+      startCamera();
+    });
+
+    // Back button
+    backBtn.addEventListener("click", () => {
+      openWelcome(savedName);
+    });
+
+    // Capture / Retake Selfie
+    captureBtn.addEventListener("click", () => {
+      if (preview.style.display === "block") {
+        preview.style.display = "none";
+        video.style.display = "block";
+        captureBtn.textContent = "📸 Take Selfie";
+        submitBtn.disabled = true;
+        compressedBase64 = null;
+        return;
+      }
+      const maxWidth = 480;
+      const scale = maxWidth / video.videoWidth;
+      canvas.width = maxWidth;
+      canvas.height = video.videoHeight * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
+      preview.src = compressedBase64;
+      preview.style.display = "block";
+      video.style.display = "none";
+      captureBtn.textContent = "🔄 Retake";
+      submitBtn.disabled = false;
+    });
+
+    // Submit Attendance
+    submitBtn.addEventListener("click", () => {
+      if (userLat === null || userLng === null) {
+        statusDiv.style.color = "#dc2626";
+        statusDiv.textContent = "Waiting for GPS location. Reload & allow Location.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusDiv.style.color = "#2563eb";
+      statusDiv.textContent = "Submitting attendance...";
+
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          name: savedName,
+          lat: userLat,
+          lng: userLng,
+          image: compressedBase64
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.status === "success") {
+          statusDiv.style.color = "#16a34a";
+          statusDiv.textContent = "✓ " + res.message;
+        } else {
+          statusDiv.style.color = "#d97706";
+          statusDiv.textContent = res.message;
+          submitBtn.disabled = false;
+        }
+      })
+      .catch(() => {
+        statusDiv.style.color = "#dc2626";
+        statusDiv.textContent = "Upload failed. Check internet & retry.";
+        submitBtn.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>
