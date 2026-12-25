@@ -21,20 +21,59 @@
       background: #ffffff;
       width: 100%;
       max-width: 400px;
-      border-radius: 22px;
-      padding: 24px 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
       text-align: center;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .icon-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 14px;
     }
     .header h2 {
       font-size: 22px;
       color: #1e293b;
       margin-bottom: 4px;
     }
+    .greeting-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .greeting-sub {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .date-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
     .date-text {
       font-size: 13px;
       color: #64748b;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .badge {
       display: inline-flex;
@@ -78,7 +117,6 @@
       font-size: 11px;
       color: #166534;
       margin-top: 5px;
-      display: none;
     }
 
     .camera-box {
@@ -105,8 +143,8 @@
     }
     button {
       width: 100%;
-      padding: 13px;
-      border-radius: 12px;
+      padding: 14px;
+      border-radius: 14px;
       font-size: 15px;
       font-weight: 600;
       border: none;
@@ -116,10 +154,19 @@
     .btn-row button { flex: 1; }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    #lockBtn { background: #2563eb; color: #fff; margin-top: 8px; }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+    }
     #captureBtn { background: #e2e8f0; color: #1e293b; }
-    #submitBtn { background: #2563eb; color: #fff; }
-
+    #backBtn {
+      background: transparent;
+      color: #64748b;
+      font-size: 13px;
+      padding: 8px;
+      margin-top: 8px;
+    }
     #status {
       margin-top: 14px;
       font-size: 14px;
@@ -130,27 +177,46 @@
 </head>
 <body>
   <div class="card">
-    <div class="header">
-      <h2>School Attendance</h2>
-      <div class="date-text" id="todayDate">Loading date...</div>
-      <div id="locStatus" class="badge">📍 Checking GPS location...</div>
+    <!-- SCREEN 1: FIRST-TIME SETUP -->
+    <div id="setupScreen" style="display:none;">
+      <div class="icon-circle">👋</div>
+      <div class="header">
+        <h2>Welcome!</h2>
+        <div class="date-text">Select your name once to register this phone.</div>
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label for="teacherSelect">Teacher Name</label>
+        <select id="teacherSelect">
+          <option value="">Loading teachers...</option>
+        </select>
+      </div>
+      <button id="lockBtn" class="btn-primary" type="button">🔒 Confirm &amp; Continue</button>
+      <div id="setupStatus" style="margin-top:12px;font-size:13px;font-weight:600;color:#dc2626;"></div>
     </div>
 
-    <div class="field">
-      <label for="teacherSelect">Teacher Name</label>
-      <select id="teacherSelect">
-        <option value="">Loading teachers...</option>
-      </select>
-      <div id="lockNote" class="lock-note">🔒 This device is locked to your name.</div>
+    <!-- SCREEN 2: WELCOME HOME SCREEN -->
+    <div id="welcomeScreen" style="display:none;">
+      <div class="icon-circle" id="greetEmoji">☀️</div>
+      <div class="greeting-title" id="greetingTitle">Good Morning!</div>
+      <div class="greeting-sub">Ready for a great day? Please mark your attendance once you are on campus.</div>
+      <div class="date-pill" id="welcomeDate">Loading date...</div>
+      <button id="startAttendanceBtn" class="btn-primary" type="button">📸 Mark Today's Attendance</button>
     </div>
 
-    <!-- First-time Setup Button -->
-    <div id="setupArea" style="display:none;">
-      <button id="lockBtn" type="button">🔒 Confirm & Lock My Name</button>
-    </div>
+    <!-- SCREEN 3: CAMERA & ATTENDANCE SCREEN -->
+    <div id="attendanceScreen" style="display:none;">
+      <div class="header">
+        <h2>School Attendance</h2>
+        <div class="date-text" id="todayDate">Loading date...</div>
+        <div id="locStatus" class="badge">📍 Checking GPS location...</div>
+      </div>
 
-    <!-- Main Attendance Section (shows after name is locked) -->
-    <div id="attendanceArea" style="display:none;">
+      <div class="field">
+        <label>Teacher Name</label>
+        <select id="lockedTeacherDisplay" disabled></select>
+        <div class="lock-note">🔒 Locked to this device</div>
+      </div>
+
       <div class="camera-box">
         <video id="video" autoplay playsinline></video>
         <img id="preview" style="display:none;" alt="Captured Selfie" />
@@ -159,29 +225,40 @@
 
       <div class="btn-row">
         <button id="captureBtn" type="button">📸 Take Selfie</button>
-        <button id="submitBtn" type="button" disabled>✅ Mark Present</button>
+        <button id="submitBtn" class="btn-primary" type="button" disabled>✅ Mark Present</button>
       </div>
-    </div>
 
-    <div id="status"></div>
+      <div id="status"></div>
+      <button id="backBtn" type="button">← Back to Home</button>
+    </div>
   </div>
 
   <script>
     // APNA DEPLOYED WEB APP URL (/exec) DOUBLE QUOTES KE ANDAR PASTE KAREIN
     const API_URL = "https://script.google.com/macros/s/AKfycbwsEuqgL437IgHRbRadrXrBMsc5tGx77zwX3fBAlEIR_ddxbv3CTwY5IJRPunaYCjDI1g/exec";
 
+    const setupScreen = document.getElementById("setupScreen");
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const attendanceScreen = document.getElementById("attendanceScreen");
+
+    const teacherSelect = document.getElementById("teacherSelect");
+    const lockBtn = document.getElementById("lockBtn");
+    const setupStatus = document.getElementById("setupStatus");
+
+    const greetEmoji = document.getElementById("greetEmoji");
+    const greetingTitle = document.getElementById("greetingTitle");
+    const welcomeDate = document.getElementById("welcomeDate");
+    const startAttendanceBtn = document.getElementById("startAttendanceBtn");
+
+    const lockedTeacherDisplay = document.getElementById("lockedTeacherDisplay");
     const video = document.getElementById("video");
     const canvas = document.getElementById("canvas");
     const preview = document.getElementById("preview");
-    const teacherSelect = document.getElementById("teacherSelect");
-    const lockNote = document.getElementById("lockNote");
-    const setupArea = document.getElementById("setupArea");
-    const lockBtn = document.getElementById("lockBtn");
-    const attendanceArea = document.getElementById("attendanceArea");
     const captureBtn = document.getElementById("captureBtn");
     const submitBtn = document.getElementById("submitBtn");
     const locStatus = document.getElementById("locStatus");
     const statusDiv = document.getElementById("status");
+    const backBtn = document.getElementById("backBtn");
 
     const LOCKED_NAME_KEY = "locked_teacher_name";
     let savedName = localStorage.getItem(LOCKED_NAME_KEY);
@@ -189,160 +266,31 @@
     let compressedBase64 = null;
     let userLat = null;
     let userLng = null;
+    let cameraStream = null;
 
-    document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
+    const todayStr = new Date().toLocaleDateString("en-IN", {
       weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
+    welcomeDate.textContent = todayStr;
+    document.getElementById("todayDate").textContent = todayStr;
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
     }
 
-    function startCamera() {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
-        .then(stream => { video.srcObject = stream; })
-        .catch(() => {
-          statusDiv.style.color = "#dc2626";
-          statusDiv.textContent = "Please allow camera access in browser settings.";
-        });
+    function showScreen(screen) {
+      setupScreen.style.display = "none";
+      welcomeScreen.style.display = "none";
+      attendanceScreen.style.display = "none";
+      screen.style.display = "block";
     }
 
-    function unlockAttendanceUI() {
-      setupArea.style.display = "none";
-      attendanceArea.style.display = "block";
-      lockNote.style.display = "block";
-      startCamera();
-    }
-
-    // Load teacher list from Google Sheet
-    fetch(API_URL)
-      .then(r => r.json())
-      .then(data => {
-        teacherSelect.innerHTML = '<option value="">-- Choose Your Name --</option>';
-        data.teachers.forEach(name => {
-          const opt = document.createElement("option");
-          opt.value = name;
-          opt.textContent = name;
-          teacherSelect.appendChild(opt);
-        });
-
-        if (savedName) {
-          teacherSelect.value = savedName;
-          unlockAttendanceUI();
-        } else {
-          setupArea.style.display = "block";
-        }
-      })
-      .catch(() => {
-        teacherSelect.innerHTML = '<option value="">Error loading names</option>';
-      });
-
-    // If someone tries to pick a DIFFERENT name after locking
-    teacherSelect.addEventListener("change", () => {
-      if (savedName && teacherSelect.value !== savedName) {
-        statusDiv.style.color = "#dc2626";
-        statusDiv.textContent = `❌ Locked! This phone is registered to "${savedName}" only.`;
-        teacherSelect.value = savedName;
-      }
-    });
-
-    // First-time lock button
-    lockBtn.addEventListener("click", () => {
-      const selected = teacherSelect.value;
-      if (!selected) {
-        statusDiv.style.color = "#dc2626";
-        statusDiv.textContent = "Please select your name first.";
-        return;
-      }
-      localStorage.setItem(LOCKED_NAME_KEY, selected);
-      savedName = selected;
-      statusDiv.style.color = "#16a34a";
-      statusDiv.textContent = `✓ Device registered to ${selected}!`;
-      unlockAttendanceUI();
-    });
-
-    // GPS check
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          userLat = pos.coords.latitude;
-          userLng = pos.coords.longitude;
-          locStatus.className = "badge ok";
-          locStatus.textContent = "✓ GPS location locked";
-        },
-        () => {
-          locStatus.className = "badge err";
-          locStatus.textContent = "⚠ Please allow Location access";
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
-
-    // Capture / Retake selfie
-    captureBtn.addEventListener("click", () => {
-      if (preview.style.display === "block") {
-        preview.style.display = "none";
-        video.style.display = "block";
-        captureBtn.textContent = "📸 Take Selfie";
-        submitBtn.disabled = true;
-        compressedBase64 = null;
-        return;
-      }
-      const maxWidth = 480;
-      const scale = maxWidth / video.videoWidth;
-      canvas.width = maxWidth;
-      canvas.height = video.videoHeight * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
-      preview.src = compressedBase64;
-      preview.style.display = "block";
-      video.style.display = "none";
-      captureBtn.textContent = "🔄 Retake";
-      submitBtn.disabled = false;
-    });
-
-    // Submit attendance
-    submitBtn.addEventListener("click", () => {
-      const name = savedName || teacherSelect.value;
-      if (userLat === null || userLng === null) {
-        statusDiv.style.color = "#dc2626";
-        statusDiv.textContent = "Waiting for GPS location. Reload & allow Location.";
-        return;
-      }
-
-      submitBtn.disabled = true;
-      statusDiv.style.color = "#2563eb";
-      statusDiv.textContent = "Submitting attendance...";
-
-      fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          name: name,
-          lat: userLat,
-          lng: userLng,
-          image: compressedBase64
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.status === "success") {
-          statusDiv.style.color = "#16a34a";
-          statusDiv.textContent = "✓ " + res.message;
-        } else {
-          statusDiv.style.color = "#d97706";
-          statusDiv.textContent = res.message;
-          submitBtn.disabled = false;
-        }
-      })
-      .catch(() => {
-        statusDiv.style.color = "#dc2626";
-        statusDiv.textContent = "Upload failed. Check internet & retry.";
-        submitBtn.disabled = false;
-      });
-    });
-  </script>
-</body>
-</html>
+    function setGreeting(name) {
+      const hour = new Date().getHours();
+      let greet = "Good Morning";
+      let emoji = "☀️";
+      if (hour >= 12 && hour < 17) {
+        greet = "Good Afternoon";
+        emoji = "🌤️";
+      } else if (hour >= 17) {
+        greet = "Good Evening
