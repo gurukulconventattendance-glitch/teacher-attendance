@@ -2,84 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teacher Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>School Attendance</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#1e3a8a" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      color: #0f172a;
     }
-    .card {
-      background: #ffffff;
+
+    .app-shell {
       width: 100%;
-      max-width: 400px;
-      border-radius: 24px;
-      padding: 28px 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-      text-align: center;
-      animation: fadeIn 0.35s ease;
+      max-width: 410px;
+      background: #ffffff;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      animation: slideUp 0.35s ease;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .icon-circle {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: #eff6ff;
-      color: #2563eb;
+
+    /* Top Accent Header */
+    .top-bar {
+      background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+      padding: 18px 22px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
-      margin: 0 auto 14px;
+      font-size: 18px;
+      backdrop-filter: blur(4px);
     }
-    .header h2 {
-      font-size: 22px;
-      color: #1e293b;
-      margin-bottom: 4px;
-    }
-    .greeting-title {
-      font-size: 23px;
+    .brand-title {
+      font-size: 15px;
       font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .live-clock {
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-body {
+      padding: 24px 22px 26px;
+      text-align: center;
+    }
+
+    /* Avatar Badge */
+    .avatar-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 auto 14px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .greeting-title {
+      font-size: 22px;
+      font-weight: 800;
       color: #0f172a;
       margin-bottom: 6px;
+      line-height: 1.25;
     }
     .greeting-sub {
-      font-size: 14px;
+      font-size: 13.5px;
       color: #64748b;
       margin-bottom: 18px;
       line-height: 1.5;
     }
-    .date-pill {
-      display: inline-block;
-      background: #f1f5f9;
-      color: #334155;
+
+    .info-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
       font-size: 13px;
       font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 20px;
+      color: #334155;
     }
-    .date-text {
-      font-size: 13px;
-      color: #64748b;
-      margin-bottom: 12px;
-    }
-    .badge {
+
+    /* GPS Status Pill */
+    .gps-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 7px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -87,47 +140,101 @@
       background: #fef3c7;
       color: #92400e;
     }
-    .badge.ok { background: #dcfce7; color: #166534; }
-    .badge.err { background: #fee2e2; color: #991b1b; }
+    .gps-pill.ok { background: #dcfce7; color: #166534; }
+    .gps-pill.err { background: #fee2e2; color: #991b1b; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
 
+    /* Form Controls */
     .field {
       text-align: left;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .field label {
       display: block;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: #475569;
-      margin-bottom: 5px;
-      margin-left: 2px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
     select {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #e2e8f0;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
       font-size: 15px;
+      font-weight: 500;
       background: #f8fafc;
       color: #0f172a;
       outline: none;
+      transition: all 0.2s;
     }
-    select:focus { border-color: #2563eb; background: #fff; }
-    .lock-note {
+    select:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .locked-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .locked-chip .name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .locked-chip .tag {
       font-size: 11px;
+      font-weight: 700;
       color: #166534;
-      margin-top: 5px;
+      background: #dcfce7;
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
-    .camera-box {
+    /* Camera Box */
+    .camera-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 16px;
+      border-radius: 20px;
       overflow: hidden;
       background: #0f172a;
-      margin: 14px 0;
-      box-shadow: inset 0 0 0 2px #e2e8f0;
+      margin-bottom: 16px;
+      border: 3px solid #e2e8f0;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.15);
+    }
+    .camera-overlay-text {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
     }
     video, img {
       width: 100%;
@@ -136,124 +243,155 @@
       transform: scaleX(-1);
     }
 
+    /* Buttons */
     .btn-row {
       display: flex;
       gap: 10px;
-      margin-top: 8px;
     }
     button {
       width: 100%;
-      padding: 14px;
+      padding: 14px 16px;
       border-radius: 14px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       border: none;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
     }
     .btn-row button { flex: 1; }
     button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
     .btn-primary {
-      background: #2563eb;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: #ffffff;
-      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
     }
-    #captureBtn { background: #e2e8f0; color: #1e293b; }
-    #backBtn {
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-ghost {
       background: transparent;
       color: #64748b;
       font-size: 13px;
-      padding: 8px;
+      font-weight: 600;
+      padding: 10px;
       margin-top: 8px;
     }
-    #status {
+
+    /* Status Alert Box */
+    .alert-box {
+      display: none;
       margin-top: 14px;
-      font-size: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
       font-weight: 600;
-      min-height: 20px;
+      line-height: 1.4;
+      text-align: center;
     }
+    .alert-box.show { display: block; }
+    .alert-box.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .alert-box.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-box.warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-box.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <!-- SCREEN 1: FIRST-TIME SETUP -->
-    <div id="setupScreen" style="display:none;">
-      <div class="icon-circle">👋</div>
-      <div class="header">
-        <h2>Welcome!</h2>
-        <div class="date-text">Select your name once to register this phone.</div>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🏫</div>
+        <div>
+          <div class="brand-title">Teacher Portal</div>
+          <div class="brand-sub">Daily Attendance</div>
+        </div>
       </div>
-      <div class="field" style="margin-top:16px;">
-        <label for="teacherSelect">Teacher Name</label>
-        <select id="teacherSelect">
-          <option value="">Loading teachers...</option>
-        </select>
-      </div>
-      <button id="lockBtn" class="btn-primary" type="button">🔒 Confirm &amp; Continue</button>
-      <div id="setupStatus" style="margin-top:12px;font-size:13px;font-weight:600;color:#dc2626;"></div>
+      <div class="live-clock" id="liveClock">--:--</div>
     </div>
 
-    <!-- SCREEN 2: WELCOME HOME SCREEN -->
-    <div id="welcomeScreen" style="display:none;">
-      <div class="icon-circle" id="greetEmoji">☀️</div>
-      <div class="greeting-title" id="greetingTitle">Good Morning!</div>
-      <div class="greeting-sub">Ready for a great day? Please mark your attendance once you are on campus.</div>
-      <div class="date-pill" id="welcomeDate">Loading date...</div>
-      <button id="startAttendanceBtn" class="btn-primary" type="button">📸 Mark Today's Attendance</button>
-    </div>
+    <div class="card-body">
+      <!-- SCREEN 1: FIRST-TIME SETUP -->
+      <div id="setupScreen" style="display:none;">
+        <div class="avatar-circle">👋</div>
+        <div class="greeting-title">Welcome!</div>
+        <div class="greeting-sub">Select your name once to register and lock this device to your profile.</div>
 
-    <!-- SCREEN 3: CAMERA & ATTENDANCE SCREEN -->
-    <div id="attendanceScreen" style="display:none;">
-      <div class="header">
-        <h2>School Attendance</h2>
-        <div class="date-text" id="todayDate">Loading date...</div>
-        <div id="locStatus" class="badge">📍 Checking GPS location...</div>
+        <div class="field">
+          <label for="teacherSelect">Select Your Name</label>
+          <select id="teacherSelect">
+            <option value="">Loading teachers...</option>
+          </select>
+        </div>
+
+        <button id="lockBtn" class="btn-primary" type="button">🔒 Confirm &amp; Continue</button>
+        <div id="setupStatus" class="alert-box error"></div>
       </div>
 
-      <div class="field">
-        <label>Teacher Name</label>
-        <select id="lockedTeacherDisplay" disabled></select>
-        <div class="lock-note">🔒 Locked to this device</div>
+      <!-- SCREEN 2: WELCOME HOME SCREEN -->
+      <div id="welcomeScreen" style="display:none;">
+        <div class="avatar-circle" id="userInitials">T</div>
+        <div class="greeting-title" id="greetingTitle">Good Morning!</div>
+        <div class="greeting-sub">Have a wonderful day ahead! Please mark your attendance once you arrive on campus.</div>
+        <div class="info-strip" id="welcomeDate">📅 Loading date...</div>
+        <button id="startAttendanceBtn" class="btn-primary" type="button">📸 Mark Today's Attendance</button>
       </div>
 
-      <div class="camera-box">
-        <video id="video" autoplay playsinline></video>
-        <img id="preview" style="display:none;" alt="Captured Selfie" />
-        <canvas id="canvas" style="display:none;"></canvas>
-      </div>
+      <!-- SCREEN 3: CAMERA & ATTENDANCE SCREEN -->
+      <div id="attendanceScreen" style="display:none;">
+        <div id="locStatus" class="gps-pill">
+          <span class="dot"></span>
+          <span>Checking GPS location...</span>
+        </div>
 
-      <div class="btn-row">
-        <button id="captureBtn" type="button">📸 Take Selfie</button>
-        <button id="submitBtn" class="btn-primary" type="button" disabled>✅ Mark Present</button>
-      </div>
+        <div class="locked-chip">
+          <span class="name" id="lockedNameText">Teacher Name</span>
+          <span class="tag">🔒 Verified</span>
+        </div>
 
-      <div id="status"></div>
-      <button id="backBtn" type="button">← Back to Home</button>
+        <div class="camera-wrap">
+          <video id="video" autoplay playsinline></video>
+          <img id="preview" style="display:none;" alt="Captured Selfie" />
+          <canvas id="canvas" style="display:none;"></canvas>
+          <div class="camera-overlay-text" id="camHint">Align your face clearly</div>
+        </div>
+
+        <div class="btn-row">
+          <button id="captureBtn" class="btn-secondary" type="button">📸 Take Selfie</button>
+          <button id="submitBtn" class="btn-primary" type="button" disabled>✅ Mark Present</button>
+        </div>
+
+        <div id="status" class="alert-box"></div>
+        <button id="backBtn" class="btn-ghost" type="button">← Back to Home</button>
+      </div>
     </div>
   </div>
 
   <script>
     // APNA DEPLOYED WEB APP URL (/exec) DOUBLE QUOTES KE ANDAR PASTE KAREIN
-    const API_URL = "https://script.google.com/macros/s/AKfycbwsEuqgL437IgHRbRadrXrBMsc5tGx77zwX3fBAlEIR_ddxbv3CTwY5IJRPunaYCjDI1g/exec";
+    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 
     const setupScreen = document.getElementById("setupScreen");
     const welcomeScreen = document.getElementById("welcomeScreen");
     const attendanceScreen = document.getElementById("attendanceScreen");
+    const liveClock = document.getElementById("liveClock");
 
     const teacherSelect = document.getElementById("teacherSelect");
     const lockBtn = document.getElementById("lockBtn");
     const setupStatus = document.getElementById("setupStatus");
 
-    const greetEmoji = document.getElementById("greetEmoji");
+    const userInitials = document.getElementById("userInitials");
     const greetingTitle = document.getElementById("greetingTitle");
     const welcomeDate = document.getElementById("welcomeDate");
     const startAttendanceBtn = document.getElementById("startAttendanceBtn");
 
-    const lockedTeacherDisplay = document.getElementById("lockedTeacherDisplay");
+    const lockedNameText = document.getElementById("lockedNameText");
     const video = document.getElementById("video");
     const canvas = document.getElementById("canvas");
     const preview = document.getElementById("preview");
+    const camHint = document.getElementById("camHint");
     const captureBtn = document.getElementById("captureBtn");
     const submitBtn = document.getElementById("submitBtn");
     const locStatus = document.getElementById("locStatus");
@@ -268,14 +406,40 @@
     let userLng = null;
     let cameraStream = null;
 
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      liveClock.textContent = now.toLocaleTimeString("en-IN", {
+        hour: "2-digit", minute: "2-digit", hour12: true
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // Date Pill
     const todayStr = new Date().toLocaleDateString("en-IN", {
-      weekday: "long", day: "numeric", month: "long", year: "numeric"
+      weekday: "short", day: "numeric", month: "long", year: "numeric"
     });
-    welcomeDate.textContent = todayStr;
-    document.getElementById("todayDate").textContent = todayStr;
+    welcomeDate.textContent = "📅 " + todayStr;
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
+    }
+
+    function showAlert(el, type, msg) {
+      el.className = `alert-box show ${type}`;
+      el.textContent = msg;
+    }
+
+    function hideAlert(el) {
+      el.className = "alert-box";
+      el.textContent = "";
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return (parts[0] || "T").slice(0, 2).toUpperCase();
     }
 
     function showScreen(screen) {
@@ -288,15 +452,9 @@
     function setGreeting(name) {
       const hour = new Date().getHours();
       let greet = "Good Morning";
-      let emoji = "☀️";
-      if (hour >= 12 && hour < 17) {
-        greet = "Good Afternoon";
-        emoji = "🌤️";
-      } else if (hour >= 17) {
-        greet = "Good Evening";
-        emoji = "🌆";
-      }
-      greetEmoji.textContent = emoji;
+      if (hour >= 12 && hour < 17) greet = "Good Afternoon";
+      else if (hour >= 17) greet = "Good Evening";
+      userInitials.textContent = getInitials(name);
       greetingTitle.textContent = `${greet}, ${name}!`;
     }
 
@@ -307,8 +465,7 @@
           video.srcObject = stream;
         })
         .catch(() => {
-          statusDiv.style.color = "#dc2626";
-          statusDiv.textContent = "Please allow camera access in browser settings.";
+          showAlert(statusDiv, "error", "Please allow camera access in browser settings.");
         });
     }
 
@@ -320,17 +477,19 @@
     }
 
     function checkGPS() {
+      locStatus.className = "gps-pill";
+      locStatus.innerHTML = '<span class="dot"></span><span>Checking GPS location...</span>';
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           pos => {
             userLat = pos.coords.latitude;
             userLng = pos.coords.longitude;
-            locStatus.className = "badge ok";
-            locStatus.textContent = "✓ GPS location locked";
+            locStatus.className = "gps-pill ok";
+            locStatus.innerHTML = '<span class="dot"></span><span>GPS Location Locked</span>';
           },
           () => {
-            locStatus.className = "badge err";
-            locStatus.textContent = "⚠ Please allow Location access";
+            locStatus.className = "gps-pill err";
+            locStatus.innerHTML = '<span class="dot"></span><span>Please Allow Location Access</span>';
           },
           { enableHighAccuracy: true, timeout: 10000 }
         );
@@ -343,7 +502,7 @@
       showScreen(welcomeScreen);
     }
 
-    // Initial Routing
+    // Initial Route
     if (savedName) {
       openWelcome(savedName);
     } else {
@@ -364,11 +523,11 @@
         });
     }
 
-    // First-time Lock Button
+    // First-time Lock
     lockBtn.addEventListener("click", () => {
       const selected = teacherSelect.value;
       if (!selected) {
-        setupStatus.textContent = "Please select your name first.";
+        showAlert(setupStatus, "error", "Please select your name first.");
         return;
       }
       localStorage.setItem(LOCKED_NAME_KEY, selected);
@@ -376,12 +535,13 @@
       openWelcome(selected);
     });
 
-    // Welcome -> Attendance Page
+    // Welcome -> Attendance
     startAttendanceBtn.addEventListener("click", () => {
-      lockedTeacherDisplay.innerHTML = `<option value="${savedName}">${savedName}</option>`;
-      statusDiv.textContent = "";
+      lockedNameText.textContent = savedName;
+      hideAlert(statusDiv);
       preview.style.display = "none";
       video.style.display = "block";
+      camHint.textContent = "Align your face clearly";
       captureBtn.textContent = "📸 Take Selfie";
       submitBtn.disabled = true;
       compressedBase64 = null;
@@ -391,16 +551,16 @@
       startCamera();
     });
 
-    // Back button
     backBtn.addEventListener("click", () => {
       openWelcome(savedName);
     });
 
-    // Capture / Retake Selfie
+    // Capture / Retake
     captureBtn.addEventListener("click", () => {
       if (preview.style.display === "block") {
         preview.style.display = "none";
         video.style.display = "block";
+        camHint.textContent = "Align your face clearly";
         captureBtn.textContent = "📸 Take Selfie";
         submitBtn.disabled = true;
         compressedBase64 = null;
@@ -417,6 +577,7 @@
       preview.src = compressedBase64;
       preview.style.display = "block";
       video.style.display = "none";
+      camHint.textContent = "Selfie captured ✓";
       captureBtn.textContent = "🔄 Retake";
       submitBtn.disabled = false;
     });
@@ -424,14 +585,12 @@
     // Submit Attendance
     submitBtn.addEventListener("click", () => {
       if (userLat === null || userLng === null) {
-        statusDiv.style.color = "#dc2626";
-        statusDiv.textContent = "Waiting for GPS location. Reload & allow Location.";
+        showAlert(statusDiv, "error", "Waiting for GPS location. Reload & allow Location.");
         return;
       }
 
       submitBtn.disabled = true;
-      statusDiv.style.color = "#2563eb";
-      statusDiv.textContent = "Submitting attendance...";
+      showAlert(statusDiv, "info", "Submitting your attendance...");
 
       fetch(API_URL, {
         method: "POST",
@@ -446,17 +605,14 @@
       .then(r => r.json())
       .then(res => {
         if (res.status === "success") {
-          statusDiv.style.color = "#16a34a";
-          statusDiv.textContent = "✓ " + res.message;
+          showAlert(statusDiv, "success", "✓ " + res.message);
         } else {
-          statusDiv.style.color = "#d97706";
-          statusDiv.textContent = res.message;
+          showAlert(statusDiv, "warning", res.message);
           submitBtn.disabled = false;
         }
       })
       .catch(() => {
-        statusDiv.style.color = "#dc2626";
-        statusDiv.textContent = "Upload failed. Check internet & retry.";
+        showAlert(statusDiv, "error", "Upload failed. Check internet & retry.");
         submitBtn.disabled = false;
       });
     });
