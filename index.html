@@ -245,7 +245,7 @@
       border-radius: 14px; padding: 11px 14px;
     }
     .h-date { font-size: 13.5px; font-weight: 700; color: #0f172a; }
-    .h-time { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .h-time { font-size: 12px; color: #64748b; margin-top: 2px; }
     .h-badge {
       font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
     }
@@ -255,13 +255,11 @@
   </style>
 </head>
 <body>
-  <!-- Stylish Floating Orbs -->
   <div class="bg-orb orb-1"></div>
   <div class="bg-orb orb-2"></div>
   <div class="bg-orb orb-3"></div>
 
   <div class="app-shell">
-    <!-- Top Header Bar -->
     <div class="top-bar">
       <div class="brand">
         <div class="brand-icon">🏫</div>
@@ -469,7 +467,6 @@
       showScreen(welcomeScreen);
     }
 
-    // Format yyyy-MM-dd to "26 Dec 2026"
     function formatPrettyDate(iso) {
       const parts = iso.split("-");
       if (parts.length !== 3) return iso;
@@ -477,7 +474,7 @@
       return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     }
 
-    // Load Monthly Attendance History
+    // Load Monthly Attendance History (clean: only Date, Time of reporting, Present/Absent)
     function openHistory() {
       stopCamera();
       historyTeacherSub.textContent = savedName;
@@ -502,7 +499,7 @@
             <div class="history-item">
               <div>
                 <div class="h-date">${formatPrettyDate(item.date)}</div>
-                <div class="h-time">${item.time && item.time !== "--" ? "Marked at " + item.time : "Not marked"}</div>
+                <div class="h-time">${item.status === "PRESENT" ? item.time : "--"}</div>
               </div>
               <span class="h-badge ${item.status}">${item.status}</span>
             </div>
