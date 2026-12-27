@@ -383,6 +383,12 @@
     const backFromHistBtn = document.getElementById("backFromHistBtn");
 
     const LOCKED_NAME_KEY = "locked_teacher_name";
+    const DEVICE_ID_KEY = "app_device_id";
+    let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+    if (!deviceId) {
+      deviceId = "DEV-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(DEVICE_ID_KEY, deviceId);
+    }
     let savedName = localStorage.getItem(LOCKED_NAME_KEY);
 
     let compressedBase64 = null;
@@ -532,12 +538,32 @@
     }
 
     lockBtn.addEventListener("click", () => {
-      const selected = teacherSelect.value;
-      if (!selected) return showAlert(setupStatus, "error", "Please select your name first.");
+  const selected = teacherSelect.value;
+  if (!selected) return showAlert(setupStatus, "error", "Please select your name first.");
+  lockBtn.disabled = true;
+  showAlert(setupStatus, "info", "Verifying device...");
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "register", name: selected, deviceId: deviceId })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.status === "success") {
       localStorage.setItem(LOCKED_NAME_KEY, selected);
       savedName = selected;
       openWelcome(selected);
-    });
+    } else {
+      showAlert(setupStatus, "error", res.message);
+      lockBtn.disabled = false;
+    }
+  })
+  .catch(() => {
+    showAlert(setupStatus, "error", "Network error. Please try again.");
+    lockBtn.disabled = false;
+  });
+});
 
     startAttendanceBtn.addEventListener("click", () => {
       lockedNameText.textContent = savedName;
@@ -592,7 +618,7 @@
       fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name: savedName, lat: userLat, lng: userLng, image: compressedBase64 })
+        body: JSON.stringify({ name: savedName, deviceId: deviceId, lat: userLat, lng: userLng, image: compressedBase64 })
       })
       .then(r => r.json())
       .then(res => {
