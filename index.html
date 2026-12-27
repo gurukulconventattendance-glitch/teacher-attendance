@@ -585,21 +585,36 @@
       }
     }
     function loadNotices() {
-  const box = document.getElementById("noticeBox");
-  if (!box) return;
-  fetch(`${API_URL}?action=notices&name=${encodeURIComponent(savedName)}`)
-    .then(r => r.json())
-    .then(data => {
-      if (data.notices && data.notices.length > 0) {
-        const latest = data.notices[0];
-        box.className = "alert-box show info";
-        box.innerHTML = `🔔 <b>${latest.title}</b> (${latest.date})<br>${latest.message}`;
-      } else {
-        box.className = "alert-box";
-      }
-    })
-    .catch(() => {});
-}
+      const box = document.getElementById("noticeBox");
+      if (!box) return;
+      fetch(`${API_URL}?action=notices&name=${encodeURIComponent(savedName)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.notices && data.notices.length > 0) {
+            const latest = data.notices[0];
+            // Har notice ki unique ID (date + title + message)
+            const noticeId = `${latest.date}_${latest.title}_${latest.message}`;
+            if (localStorage.getItem("dismissed_notice") === noticeId) {
+              box.className = "alert-box";
+              return;
+            }
+            box.className = "alert-box show info";
+            box.style.position = "relative";
+            box.style.paddingRight = "34px";
+            box.innerHTML = `
+              <button id="closeNoticeBtn" type="button" style="position:absolute; top:6px; right:8px; width:auto; padding:2px 6px; background:transparent; color:#1d4ed8; font-size:18px; line-height:1; box-shadow:none;">×</button>
+              🔔 <b>${latest.title}</b> (${latest.date})<br>${latest.message}
+            `;
+            document.getElementById("closeNoticeBtn").onclick = () => {
+              localStorage.setItem("dismissed_notice", noticeId);
+              box.className = "alert-box";
+            };
+          } else {
+            box.className = "alert-box";
+          }
+        })
+        .catch(() => {});
+    }
 
 function openWelcome() {
   stopCamera();
