@@ -592,7 +592,20 @@
         .then(data => {
           if (data.notices && data.notices.length > 0) {
             const latest = data.notices[0];
-            // Har notice ki unique ID (date + title + message)
+            const isTesting = (latest.title + " " + latest.message).toLowerCase().includes("testing");
+
+            // Agar "testing" wala notice hai: Bada warning banner, bina close button ke (permanent)
+            if (isTesting) {
+              box.className = "alert-box show warning";
+              box.style.position = "relative";
+              box.style.paddingRight = "14px";
+              box.style.fontSize = "14px";
+              box.style.textAlign = "center";
+              box.innerHTML = `⚠️ <b>${latest.title.toUpperCase()}</b><br>${latest.message}`;
+              return;
+            }
+
+            // Normal notices: Close button (×) ke saath (ek baar padh kar dismiss kar sakein)
             const noticeId = `${latest.date}_${latest.title}_${latest.message}`;
             if (localStorage.getItem("dismissed_notice") === noticeId) {
               box.className = "alert-box";
@@ -601,6 +614,8 @@
             box.className = "alert-box show info";
             box.style.position = "relative";
             box.style.paddingRight = "34px";
+            box.style.fontSize = "13px";
+            box.style.textAlign = "left";
             box.innerHTML = `
               <button id="closeNoticeBtn" type="button" style="position:absolute; top:6px; right:8px; width:auto; padding:2px 6px; background:transparent; color:#1d4ed8; font-size:18px; line-height:1; box-shadow:none;">×</button>
               🔔 <b>${latest.title}</b> (${latest.date})<br>${latest.message}
