@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>School Attendance</title>
+  <title>Teacher Attendance</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1120" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -16,7 +16,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       color: #0f172a;
       background: #0b1120;
       position: relative;
@@ -25,54 +25,41 @@
     .bg-orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(75px);
-      opacity: 0.65;
+      filter: blur(80px);
+      opacity: 0.6;
       z-index: 0;
       pointer-events: none;
       animation: floatOrb 12s ease-in-out infinite alternate;
     }
-    .orb-1 {
-      width: 320px; height: 320px;
-      background: #2563eb;
-      top: -80px; left: -60px;
-    }
-    .orb-2 {
-      width: 280px; height: 280px;
-      background: #7c3aed;
-      bottom: -60px; right: -50px;
-      animation-delay: -4s;
-    }
-    .orb-3 {
-      width: 220px; height: 220px;
-      background: #06b6d4;
-      top: 45%; left: 55%;
-      opacity: 0.4;
-      animation-delay: -8s;
-    }
+    .orb-1 { width: 320px; height: 320px; background: #2563eb; top: -80px; left: -60px; }
+    .orb-2 { width: 280px; height: 280px; background: #7c3aed; bottom: -60px; right: -50px; animation-delay: -4s; }
+    .orb-3 { width: 220px; height: 220px; background: #06b6d4; top: 45%; left: 55%; opacity: 0.38; animation-delay: -8s; }
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
       100% { transform: translate(28px, -24px) scale(1.12); }
     }
 
-    /* Main Glass Card Shell */
+    /* Main App Shell */
     .app-shell {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 410px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-radius: 28px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Top Accent Header */
+    /* Top Header Bar */
     .top-bar {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
-      padding: 18px 20px;
+      padding: 16px 20px;
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -89,51 +76,74 @@
     .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
     .brand-sub { font-size: 11px; opacity: 0.85; }
     .live-clock {
-      font-size: 12.5px; font-weight: 700;
+      font-size: 12px; font-weight: 700;
       background: rgba(255, 255, 255, 0.2);
       padding: 6px 11px; border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
 
-    .card-body { padding: 24px 20px 26px; text-align: center; }
+    .card-body {
+      padding: 22px 20px 20px;
+      text-align: center;
+      min-height: 360px;
+    }
 
     /* Smooth Screen Fade Transition */
     .screen {
       display: none;
-      animation: screenIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .screen.active { display: block; }
     @keyframes screenIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Avatar Badge */
+    /* Avatar & Greeting */
     .avatar-circle {
-      width: 80px; height: 80px;
+      width: 78px; height: 78px;
       border-radius: 50%;
       background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
       color: #1e3a8a;
       display: flex; align-items: center; justify-content: center;
-      font-size: 28px; font-weight: 800;
-      margin: 0 auto 14px;
+      font-size: 27px; font-weight: 800;
+      margin: 0 auto 12px;
       border: 3px solid #ffffff;
       box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
     }
-    .greeting-title { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
-    .greeting-sub { font-size: 13.5px; color: #64748b; margin-bottom: 18px; line-height: 1.5; }
+    .greeting-title { font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 5px; }
+    .greeting-sub { font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.45; }
     .info-strip {
       display: inline-flex; align-items: center; gap: 7px;
       background: #f1f5f9; border: 1px solid #e2e8f0;
-      border-radius: 999px; padding: 8px 16px;
-      margin-bottom: 20px; font-size: 12.5px; font-weight: 700; color: #334155;
+      border-radius: 999px; padding: 7px 15px;
+      margin-bottom: 18px; font-size: 12px; font-weight: 700; color: #334155;
+    }
+
+    /* Quick Stats Card on Home */
+    .quick-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #e0e7ff;
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .quick-card .q-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .quick-card .q-val { font-size: 14px; font-weight: 800; color: #1e3a8a; margin-top: 2px; }
+    .quick-card .q-badge {
+      font-size: 11px; font-weight: 700; color: #166534;
+      background: #dcfce7; padding: 5px 10px; border-radius: 999px;
     }
 
     /* GPS Pill */
     .gps-pill {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; margin-bottom: 14px;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin-bottom: 12px;
       background: #fef3c7; color: #92400e;
     }
     .gps-pill.ok { background: #dcfce7; color: #166534; }
@@ -148,38 +158,43 @@
     }
 
     /* Inputs & Chips */
-    .field { text-align: left; margin-bottom: 14px; }
+    .field { text-align: left; margin-bottom: 12px; }
     .field label {
-      display: block; font-size: 11.5px; font-weight: 700;
-      color: #475569; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+      display: block; font-size: 11px; font-weight: 700;
+      color: #475569; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px;
     }
-    select {
-      width: 100%; padding: 13px 14px; border-radius: 14px;
+    select, input[type="password"], input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
       border: 1.5px solid #cbd5e1; font-size: 15px; font-weight: 500;
       background: #f8fafc; color: #0f172a; outline: none;
     }
-    select:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    select:focus, input:focus {
+      border-color: #2563eb; background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
     .locked-chip {
       display: flex; align-items: center; justify-content: space-between;
       background: #f1f5f9; border: 1px solid #e2e8f0;
-      border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; text-align: left;
+      border-radius: 13px; padding: 10px 14px; margin-bottom: 12px; text-align: left;
     }
-    .locked-chip .name { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .locked-chip .name { font-size: 14.5px; font-weight: 700; color: #0f172a; }
     .locked-chip .tag {
       font-size: 11px; font-weight: 700; color: #166534;
       background: #dcfce7; padding: 4px 9px; border-radius: 999px;
     }
+    .locked-chip.backup-mode { background: #fff7ed; border-color: #fed7aa; }
+    .locked-chip.backup-mode .tag { background: #ffedd5; color: #9a3412; }
 
     /* Camera Box */
     .camera-wrap {
       position: relative; width: 100%; aspect-ratio: 4 / 3;
-      border-radius: 20px; overflow: hidden; background: #0f172a;
-      margin-bottom: 16px; border: 3px solid #e2e8f0;
+      border-radius: 18px; overflow: hidden; background: #0f172a;
+      margin-bottom: 14px; border: 3px solid #e2e8f0;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.15);
     }
     .camera-overlay-text {
-      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.65); color: #fff;
+      position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.68); color: #fff;
       font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
       pointer-events: none;
     }
@@ -189,8 +204,8 @@
     .btn-stack { display: flex; flex-direction: column; gap: 10px; }
     .btn-row { display: flex; gap: 10px; }
     button {
-      width: 100%; padding: 14px 16px; border-radius: 14px;
-      font-size: 15px; font-weight: 700; border: none; cursor: pointer;
+      width: 100%; padding: 13px 15px; border-radius: 13px;
+      font-size: 14.5px; font-weight: 700; border: none; cursor: pointer;
       transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
     }
     .btn-row button { flex: 1; }
@@ -199,23 +214,17 @@
     .btn-primary {
       background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
       color: #ffffff;
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
     }
     .btn-outline {
-      background: #f8fafc;
-      color: #1e3a8a;
-      border: 1.5px solid #cbd5e1;
+      background: #f8fafc; color: #1e3a8a; border: 1.5px solid #cbd5e1;
     }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-ghost {
-      background: transparent; color: #64748b;
-      font-size: 13px; font-weight: 600; padding: 10px; margin-top: 8px;
-    }
 
     /* Alert Box */
     .alert-box {
-      display: none; margin-top: 14px; padding: 11px 14px;
-      border-radius: 12px; font-size: 13.5px; font-weight: 600; line-height: 1.4;
+      display: none; margin-top: 12px; padding: 10px 13px;
+      border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.4;
     }
     .alert-box.show { display: block; }
     .alert-box.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
@@ -225,24 +234,22 @@
 
     /* Monthly History Page Styles */
     .stats-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 16px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 14px;
     }
-    .stat-card {
-      padding: 14px 10px; border-radius: 16px; text-align: center;
-    }
+    .stat-card { padding: 13px 10px; border-radius: 15px; text-align: center; }
     .stat-card.present { background: #dcfce7; color: #166534; }
     .stat-card.absent { background: #fee2e2; color: #991b1b; }
-    .stat-num { font-size: 26px; font-weight: 800; line-height: 1.1; }
-    .stat-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; margin-top: 4px; opacity: 0.85; }
+    .stat-num { font-size: 25px; font-weight: 800; line-height: 1.1; }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 3px; opacity: 0.85; }
 
     .history-list {
-      max-height: 280px; overflow-y: auto; text-align: left;
+      max-height: 250px; overflow-y: auto; text-align: left;
       display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
     }
     .history-item {
       display: flex; align-items: center; justify-content: space-between;
       background: #f8fafc; border: 1px solid #e2e8f0;
-      border-radius: 14px; padding: 11px 14px;
+      border-radius: 13px; padding: 10px 13px;
     }
     .h-date { font-size: 13.5px; font-weight: 700; color: #0f172a; }
     .h-time { font-size: 12px; color: #64748b; margin-top: 2px; }
@@ -251,7 +258,37 @@
     }
     .h-badge.PRESENT { background: #dcfce7; color: #166534; }
     .h-badge.ABSENT { background: #fee2e2; color: #991b1b; }
-    .empty-msg { padding: 24px 10px; font-size: 13.5px; color: #64748b; text-align: center; }
+    .empty-msg { padding: 24px 10px; font-size: 13px; color: #64748b; text-align: center; }
+
+    /* Native App-Like Bottom Navigation Bar */
+    .bottom-nav {
+      display: none;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 8px 6px 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .bottom-nav.show { display: grid; }
+    .nav-item {
+      background: transparent;
+      border: none;
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-item .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-item.active {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
   </style>
 </head>
 <body>
@@ -260,19 +297,21 @@
   <div class="bg-orb orb-3"></div>
 
   <div class="app-shell">
+    <!-- Top Header -->
     <div class="top-bar">
       <div class="brand">
         <div class="brand-icon">🏫</div>
         <div>
           <div class="brand-title">Teacher Portal</div>
-          <div class="brand-sub">Daily Attendance</div>
+          <div class="brand-sub">Smart Attendance</div>
         </div>
       </div>
       <div class="live-clock" id="liveClock">--:--</div>
     </div>
 
+    <!-- Main Content Body -->
     <div class="card-body">
-      <!-- SCREEN 1: FIRST-TIME SETUP -->
+      <!-- SCREEN 1: FIRST-TIME DEVICE SETUP -->
       <div id="setupScreen" class="screen">
         <div class="avatar-circle">👋</div>
         <div class="greeting-title">Welcome!</div>
@@ -291,22 +330,28 @@
       <div id="welcomeScreen" class="screen">
         <div class="avatar-circle" id="userInitials">T</div>
         <div class="greeting-title" id="greetingTitle">Good Morning!</div>
-        <div class="greeting-sub">Have a great day ahead! Mark your attendance on campus or check your monthly record below.</div>
         <div class="info-strip" id="welcomeDate">📅 Loading date...</div>
+        <div class="quick-card">
+          <div>
+            <div class="q-label">Device Status</div>
+            <div class="q-val">Linked &amp; Secured</div>
+          </div>
+          <span class="q-badge">🔒 Verified</span>
+        </div>
         <div class="btn-stack">
           <button id="startAttendanceBtn" class="btn-primary" type="button">📸 Mark Today's Attendance</button>
-          <button id="viewHistoryBtn" class="btn-outline" type="button">📅 View My Monthly Attendance</button>
+          <button id="viewHistoryBtn" class="btn-outline" type="button">📅 View Monthly Attendance</button>
         </div>
       </div>
 
-      <!-- SCREEN 3: CAMERA & ATTENDANCE -->
+      <!-- SCREEN 3: CAMERA & ATTENDANCE (OWN OR BACKUP) -->
       <div id="attendanceScreen" class="screen">
         <div id="locStatus" class="gps-pill">
           <span class="dot"></span><span>Checking GPS location...</span>
         </div>
-        <div class="locked-chip">
+        <div class="locked-chip" id="attChip">
           <span class="name" id="lockedNameText">Teacher Name</span>
-          <span class="tag">🔒 Verified</span>
+          <span class="tag" id="attChipTag">🔒 Verified</span>
         </div>
         <div class="camera-wrap">
           <video id="video" autoplay playsinline></video>
@@ -319,13 +364,12 @@
           <button id="submitBtn" class="btn-primary" type="button" disabled>✅ Mark Present</button>
         </div>
         <div id="status" class="alert-box"></div>
-        <button id="backFromAttBtn" class="btn-ghost" type="button">← Back to Home</button>
       </div>
 
       <!-- SCREEN 4: MONTHLY ATTENDANCE HISTORY -->
       <div id="historyScreen" class="screen">
         <div class="greeting-title" id="historyMonthTitle">This Month</div>
-        <div class="greeting-sub" id="historyTeacherSub" style="margin-bottom:8px;">Attendance Summary</div>
+        <div class="greeting-sub" id="historyTeacherSub" style="margin-bottom:6px;">Attendance Summary</div>
         <div class="stats-grid">
           <div class="stat-card present">
             <div class="stat-num" id="presentCount">--</div>
@@ -339,20 +383,61 @@
         <div class="history-list" id="historyList">
           <div class="empty-msg">Loading your records...</div>
         </div>
-        <button id="backFromHistBtn" class="btn-ghost" type="button">← Back to Home</button>
       </div>
+
+      <!-- SCREEN 5: BACKUP ATTENDANCE (NO PHONE / 4-DIGIT PIN) -->
+      <div id="backupScreen" class="screen">
+        <div class="avatar-circle">🤝</div>
+        <div class="greeting-title">Colleague Attendance</div>
+        <div class="greeting-sub">If a teacher didn't bring their phone, select their name and enter their 4-digit PIN.</div>
+        <div class="field">
+          <label for="backupTeacherSelect">Teacher Name</label>
+          <select id="backupTeacherSelect">
+            <option value="">Loading teachers...</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="backupPinInput">4-Digit Secret PIN</label>
+          <input id="backupPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN" />
+        </div>
+        <button id="proceedBackupBtn" class="btn-primary" type="button">Continue to Selfie →</button>
+        <div id="backupStatus" class="alert-box error"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" id="navHome" type="button">
+        <span class="nav-icon">🏠</span><span>Home</span>
+      </button>
+      <button class="nav-item" id="navMark" type="button">
+        <span class="nav-icon">📸</span><span>Mark</span>
+      </button>
+      <button class="nav-item" id="navHistory" type="button">
+        <span class="nav-icon">📅</span><span>History</span>
+      </button>
+      <button class="nav-item" id="navBackup" type="button">
+        <span class="nav-icon">🤝</span><span>Backup</span>
+      </button>
     </div>
   </div>
 
   <script>
     // APNA DEPLOYED WEB APP URL (/exec) DOUBLE QUOTES KE ANDAR PASTE KAREIN
-    const API_URL = "https://script.google.com/macros/s/AKfycbwsEuqgL437IgHRbRadrXrBMsc5tGx77zwX3fBAlEIR_ddxbv3CTwY5IJRPunaYCjDI1g/exec";
+    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 
     const setupScreen = document.getElementById("setupScreen");
     const welcomeScreen = document.getElementById("welcomeScreen");
     const attendanceScreen = document.getElementById("attendanceScreen");
     const historyScreen = document.getElementById("historyScreen");
+    const backupScreen = document.getElementById("backupScreen");
+    const bottomNav = document.getElementById("bottomNav");
     const liveClock = document.getElementById("liveClock");
+
+    const navHome = document.getElementById("navHome");
+    const navMark = document.getElementById("navMark");
+    const navHistory = document.getElementById("navHistory");
+    const navBackup = document.getElementById("navBackup");
 
     const teacherSelect = document.getElementById("teacherSelect");
     const lockBtn = document.getElementById("lockBtn");
@@ -364,6 +449,8 @@
     const startAttendanceBtn = document.getElementById("startAttendanceBtn");
     const viewHistoryBtn = document.getElementById("viewHistoryBtn");
 
+    const attChip = document.getElementById("attChip");
+    const attChipTag = document.getElementById("attChipTag");
     const lockedNameText = document.getElementById("lockedNameText");
     const video = document.getElementById("video");
     const canvas = document.getElementById("canvas");
@@ -373,28 +460,38 @@
     const submitBtn = document.getElementById("submitBtn");
     const locStatus = document.getElementById("locStatus");
     const statusDiv = document.getElementById("status");
-    const backFromAttBtn = document.getElementById("backFromAttBtn");
 
     const historyMonthTitle = document.getElementById("historyMonthTitle");
     const historyTeacherSub = document.getElementById("historyTeacherSub");
     const presentCountEl = document.getElementById("presentCount");
     const absentCountEl = document.getElementById("absentCount");
     const historyList = document.getElementById("historyList");
-    const backFromHistBtn = document.getElementById("backFromHistBtn");
+
+    const backupTeacherSelect = document.getElementById("backupTeacherSelect");
+    const backupPinInput = document.getElementById("backupPinInput");
+    const proceedBackupBtn = document.getElementById("proceedBackupBtn");
+    const backupStatus = document.getElementById("backupStatus");
 
     const LOCKED_NAME_KEY = "locked_teacher_name";
+    let savedName = localStorage.getItem(LOCKED_NAME_KEY);
+
     const DEVICE_ID_KEY = "app_device_id";
     let deviceId = localStorage.getItem(DEVICE_ID_KEY);
     if (!deviceId) {
       deviceId = "DEV-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem(DEVICE_ID_KEY, deviceId);
     }
-    let savedName = localStorage.getItem(LOCKED_NAME_KEY);
 
     let compressedBase64 = null;
     let userLat = null;
     let userLng = null;
     let cameraStream = null;
+    let teachersLoaded = false;
+
+    // Active attendance target (own or colleague backup)
+    let activeTargetName = savedName;
+    let isBackupMode = false;
+    let backupPinValue = "";
 
     function updateClock() {
       liveClock.textContent = new Date().toLocaleTimeString("en-IN", {
@@ -425,9 +522,14 @@
       if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
       return (parts[0] || "T").slice(0, 2).toUpperCase();
     }
+    function setActiveNav(btn) {
+      [navHome, navMark, navHistory, navBackup].forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
     function showScreen(target) {
-      [setupScreen, welcomeScreen, attendanceScreen, historyScreen].forEach(s => s.classList.remove("active"));
+      [setupScreen, welcomeScreen, attendanceScreen, historyScreen, backupScreen].forEach(s => s.classList.remove("active"));
       target.classList.add("active");
+      bottomNav.classList.toggle("show", target !== setupScreen);
     }
     function setGreeting(name) {
       const hour = new Date().getHours();
@@ -436,6 +538,20 @@
       else if (hour >= 17) greet = "Good Evening";
       userInitials.textContent = getInitials(name);
       greetingTitle.textContent = `${greet}, ${name}!`;
+    }
+    function loadTeachers(selectEl) {
+      fetch(API_URL)
+        .then(r => r.json())
+        .then(data => {
+          teachersLoaded = true;
+          const opts = '<option value="">-- Choose Teacher Name --</option>' +
+            data.teachers.map(n => `<option value="${n}">${n}</option>`).join("");
+          teacherSelect.innerHTML = opts;
+          backupTeacherSelect.innerHTML = opts;
+        })
+        .catch(() => {
+          selectEl.innerHTML = '<option value="">Error loading names</option>';
+        });
     }
     function startCamera() {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
@@ -467,26 +583,47 @@
         );
       }
     }
-    function openWelcome(name) {
+    function openWelcome() {
       stopCamera();
-      setGreeting(name);
+      setGreeting(savedName);
+      setActiveNav(navHome);
       showScreen(welcomeScreen);
     }
+    function openAttendance(targetName, backupMode, pinVal) {
+      activeTargetName = targetName;
+      isBackupMode = backupMode;
+      backupPinValue = pinVal || "";
 
+      lockedNameText.textContent = targetName;
+      attChip.classList.toggle("backup-mode", backupMode);
+      attChipTag.textContent = backupMode ? "🤝 Backup PIN" : "🔒 Verified";
+
+      hideAlert(statusDiv);
+      preview.style.display = "none";
+      video.style.display = "block";
+      camHint.textContent = "Align your face clearly";
+      captureBtn.textContent = "📸 Take Selfie";
+      submitBtn.disabled = true;
+      compressedBase64 = null;
+
+      setActiveNav(backupMode ? navBackup : navMark);
+      showScreen(attendanceScreen);
+      checkGPS();
+      startCamera();
+    }
     function formatPrettyDate(iso) {
       const parts = iso.split("-");
       if (parts.length !== 3) return iso;
       const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     }
-
-    // Load Monthly Attendance History (clean: only Date, Time of reporting, Present/Absent)
     function openHistory() {
       stopCamera();
       historyTeacherSub.textContent = savedName;
       presentCountEl.textContent = "--";
       absentCountEl.textContent = "--";
       historyList.innerHTML = '<div class="empty-msg">Loading your records...</div>';
+      setActiveNav(navHistory);
       showScreen(historyScreen);
 
       const url = `${API_URL}?action=history&name=${encodeURIComponent(savedName)}`;
@@ -515,74 +652,70 @@
           historyList.innerHTML = '<div class="empty-msg" style="color:#dc2626;">Could not load attendance history.</div>';
         });
     }
+    function openBackup() {
+      stopCamera();
+      hideAlert(backupStatus);
+      backupPinInput.value = "";
+      setActiveNav(navBackup);
+      showScreen(backupScreen);
+      if (!teachersLoaded) loadTeachers(backupTeacherSelect);
+    }
 
     // Initial Route
     if (savedName) {
-      openWelcome(savedName);
+      openWelcome();
     } else {
       showScreen(setupScreen);
-      fetch(API_URL)
-        .then(r => r.json())
-        .then(data => {
-          teacherSelect.innerHTML = '<option value="">-- Choose Your Name --</option>';
-          data.teachers.forEach(name => {
-            const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
-            teacherSelect.appendChild(opt);
-          });
-        })
-        .catch(() => {
-          teacherSelect.innerHTML = '<option value="">Error loading names</option>';
-        });
+      loadTeachers(teacherSelect);
     }
 
+    // First-Time Device Registration Lock
     lockBtn.addEventListener("click", () => {
-  const selected = teacherSelect.value;
-  if (!selected) return showAlert(setupStatus, "error", "Please select your name first.");
-  lockBtn.disabled = true;
-  showAlert(setupStatus, "info", "Verifying device...");
+      const selected = teacherSelect.value;
+      if (!selected) return showAlert(setupStatus, "error", "Please select your name first.");
+      lockBtn.disabled = true;
+      showAlert(setupStatus, "info", "Verifying device...");
 
-  fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "register", name: selected, deviceId: deviceId })
-  })
-  .then(r => r.json())
-  .then(res => {
-    if (res.status === "success") {
-      localStorage.setItem(LOCKED_NAME_KEY, selected);
-      savedName = selected;
-      openWelcome(selected);
-    } else {
-      showAlert(setupStatus, "error", res.message);
-      lockBtn.disabled = false;
-    }
-  })
-  .catch(() => {
-    showAlert(setupStatus, "error", "Network error. Please try again.");
-    lockBtn.disabled = false;
-  });
-});
-
-    startAttendanceBtn.addEventListener("click", () => {
-      lockedNameText.textContent = savedName;
-      hideAlert(statusDiv);
-      preview.style.display = "none";
-      video.style.display = "block";
-      camHint.textContent = "Align your face clearly";
-      captureBtn.textContent = "📸 Take Selfie";
-      submitBtn.disabled = true;
-      compressedBase64 = null;
-      showScreen(attendanceScreen);
-      checkGPS();
-      startCamera();
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "register", name: selected, deviceId: deviceId })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.status === "success") {
+          localStorage.setItem(LOCKED_NAME_KEY, selected);
+          savedName = selected;
+          openWelcome();
+        } else {
+          showAlert(setupStatus, "error", res.message);
+          lockBtn.disabled = false;
+        }
+      })
+      .catch(() => {
+        showAlert(setupStatus, "error", "Network error. Please try again.");
+        lockBtn.disabled = false;
+      });
     });
 
+    // Navigation Triggers
+    startAttendanceBtn.addEventListener("click", () => openAttendance(savedName, false, ""));
     viewHistoryBtn.addEventListener("click", openHistory);
-    backFromAttBtn.addEventListener("click", () => openWelcome(savedName));
-    backFromHistBtn.addEventListener("click", () => openWelcome(savedName));
+    navHome.addEventListener("click", openWelcome);
+    navMark.addEventListener("click", () => openAttendance(savedName, false, ""));
+    navHistory.addEventListener("click", openHistory);
+    navBackup.addEventListener("click", openBackup);
 
+    // Backup PIN Proceed
+    proceedBackupBtn.addEventListener("click", () => {
+      const tName = backupTeacherSelect.value;
+      const pin = backupPinInput.value.trim();
+      if (!tName) return showAlert(backupStatus, "error", "Please select teacher name.");
+      if (!pin) return showAlert(backupStatus, "error", "Please enter the 4-digit PIN.");
+      openAttendance(tName, true, pin);
+    });
+
+    // Capture Selfie
     captureBtn.addEventListener("click", () => {
       if (preview.style.display === "block") {
         preview.style.display = "none";
@@ -608,17 +741,26 @@
       submitBtn.disabled = false;
     });
 
+    // Submit Attendance (Own or Backup)
     submitBtn.addEventListener("click", () => {
       if (userLat === null || userLng === null) {
         return showAlert(statusDiv, "error", "Waiting for GPS location. Reload & allow Location.");
       }
       submitBtn.disabled = true;
-      showAlert(statusDiv, "info", "Submitting your attendance...");
+      showAlert(statusDiv, "info", "Submitting attendance...");
 
       fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name: savedName, deviceId: deviceId, lat: userLat, lng: userLng, image: compressedBase64 })
+        body: JSON.stringify({
+          name: activeTargetName,
+          deviceId: deviceId,
+          isBackup: isBackupMode,
+          pin: backupPinValue,
+          lat: userLat,
+          lng: userLng,
+          image: compressedBase64
+        })
       })
       .then(r => r.json())
       .then(res => {
